@@ -37687,7 +37687,9 @@ async function mountStickyDisk(stickyDiskKey, commitIntent, stickyDiskPath, sign
     try {
         // noinit_itable stops the background zeroing of a non-trivial portion of
         // the device (uninitialized inode tables), which is unnecessary here.
-        await main_execAsync(`${SUDO}mount -o noinit_itable ${shellQuote(device)} ${shellQuote(stickyDiskPath)}`);
+        // noatime: under the default relatime, reading a file last read over a
+        // day ago rewrites its inode, and that block is committed with the disk.
+        await main_execAsync(`${SUDO}mount -o noinit_itable,noatime ${shellQuote(device)} ${shellQuote(stickyDiskPath)}`);
         // After mounting, ensure the mounted filesystem is owned by runner user
         // This is important because the mount operation might change ownership
         await main_execAsync(`${SUDO}chown $(id -u):$(id -g) ${shellQuote(stickyDiskPath)}`);
